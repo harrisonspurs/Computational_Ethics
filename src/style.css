@@ -1,0 +1,83 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    background: #222;
+}
+
+#instructions {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: rgba(15, 20, 22, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    text-align: center;
+}
+
+.intro h1 {
+    font-size: 34px;
+    letter-spacing: 5px;
+    margin-bottom: 20px;
+}
+
+.intro p {
+    color: #aeb8bb;
+    margin-bottom: 25px;
+}
+
+button {
+    padding: 14px 35px;
+    background: transparent;
+    border: 1px solid #aeb8bb;
+    color: white;
+    cursor: pointer;
+    letter-spacing: 3px;
+}
+
+button:hover {
+    background: white;
+    color: #111;
+}
+
+.controls {
+    font-size: 12px;
+    margin-top: 25px;
+}
+
+#hud {
+    position: fixed;
+    top: 20px;
+    left: 25px;
+    right: 25px;
+    display: flex;
+    justify-content: space-between;
+    color: white;
+    font-size: 11px;
+    letter-spacing: 2px;
+    pointer-events: none;
+}
+
+#status {
+    color: #aeb8bb;
+}
+
+#notification {
+    position: fixed;
+    bottom: 50px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #8ed9e8;
+    font-size: 12px;
+    letter-spacing: 2px;
+    opacity: 0;
+    transition: opacity 1s;
+    pointer-events: none;
+}
