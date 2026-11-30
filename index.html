@@ -3,24 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Computational Ethics Prototype</title>
+    <title>The Price of Being Watched</title>
 </head>
 <body>
+    <div id="fx"></div>
+    <div id="fade"></div>
+
+    <div id="loading">
+        <div class="t">The Price of Being Watched</div>
+        <div class="track"><div id="loadBar"></div></div>
+        <div id="loadText">Loading the street…</div>
+    </div>
+
     <div id="instructions">
         <div class="intro">
-            <h1>Computational Ethics Prototype</h1>
-            <p>Walk around the city and explore as you would in real life.</p>
-            <button id="startButton">ENTER CITY</button>
-            <p class="controls">WASD to move · Mouse to look · ESC to pause</p>
+            <div class="kicker">A short walk · about five minutes</div>
+            <h1>The Price of<br><em>Being Watched</em></h1>
+            <p>It's a weekday afternoon on an ordinary British high street. You've got a couple of things to do before you head home.</p>
+            <div class="errands">
+                <span>Grab a coffee</span>
+                <span>Pick up something for tea</span>
+                <span>Catch the 44 bus home</span>
+            </div>
+            <p class="privacy">Everything this piece notices stays <b>in this browser tab</b>. Nothing is saved or sent anywhere, and closing the tab wipes it.</p>
+            <div class="settings">
+                <label>Mouse <input type="range" id="sens" min="0.15" max="1.2" step="0.05" value="0.45"></label>
+                <span>Graphics <span class="seg"><button data-quality="high">High</button><button data-quality="low">Low</button></span></span>
+            </div>
+            <button id="startButton" disabled>Start walking</button>
+            <p class="controls"><kbd>WASD</kbd> walk &nbsp; <kbd>Shift</kbd> run &nbsp; <kbd>Space</kbd> jump &nbsp; <kbd>E</kbd> / click &nbsp;interact &nbsp; <kbd>Esc</kbd> pause</p>
         </div>
     </div>
 
-    <div id="hud">
-        <span id="location">HIGH STREET</span>
-        <span id="status">EXPLORING</span>
+    <div id="hud" class="hidden">
+        <div class="place"><span id="location">High Street</span><small id="clock"></small></div>
+        <div class="tasks"><div class="h">Errands</div><span id="task-coffee">Grab a coffee</span><br><span id="task-tea">Something for tea</span><br><span id="task-bus">Catch the 44 home</span></div>
     </div>
-
+    <div id="dot"></div>
+    <div id="prompt"></div>
+    <div id="panel"></div>
     <div id="notification"></div>
+    <div id="dashboard"></div>
 
     <script type="module" src="/src/main.js"></script>
 </body>
