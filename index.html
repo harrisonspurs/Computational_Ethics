@@ -3,43 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Price of Being Watched</title>
-  <script type="module" crossorigin src="./assets/index-MO1e0Z2b.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DNrd8B68.css">
+    <title>You Pay With Your Data</title>
+  <script type="module" crossorigin src="./assets/index-LJMIlHj2.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BnEYCk-Q.css">
 </head>
 <body>
     <div id="fx"></div>
     <div id="fade"></div>
 
     <div id="loading">
-        <div class="t">The Price of Being Watched</div>
         <div class="track"><div id="loadBar"></div></div>
-        <div id="loadText">Loading the street…</div>
+        <div id="loadText">Loading models…</div>
     </div>
 
     <div id="instructions">
         <div class="intro">
-            <div class="kicker">A short walk · about five minutes</div>
-            <h1>The Price of<br><em>Being Watched</em></h1>
-            <p>It's a weekday afternoon on an ordinary British high street. You've got a couple of things to do before you head home.</p>
-            <div class="errands">
-                <span>Grab a coffee</span>
-                <span>Pick up something for tea</span>
-                <span>Catch the 44 bus home</span>
-            </div>
-            <p class="privacy">Everything this piece notices stays <b>in this browser tab</b>. Nothing is saved or sent anywhere, and closing the tab wipes it.</p>
+            <h1>You Pay With Your Data</h1>
+            <p>Walk down the high street and finish your errands.</p>
+            <h2>Errands</h2>
+            <ul class="errands">
+                <li>Get a coffee</li>
+                <li>Get a meal deal</li>
+                <li>Get the 44 bus home</li>
+            </ul>
+            <h2>Hints</h2>
+            <ul class="hints">
+                <li>The café has free Wi-Fi you can connect to.</li>
+                <li>There is a cash machine down the street if you need money.</li>
+            </ul>
+            <p class="controls"><span><kbd>WASD</kbd> walk</span> <span><kbd>Shift</kbd> run</span> <span><kbd>Space</kbd> jump</span> <span><kbd>E</kbd> / click interact</span> <span><kbd>Esc</kbd> pause</span></p>
             <div class="settings">
                 <label>Mouse <input type="range" id="sens" min="0.15" max="1.2" step="0.05" value="0.45"></label>
                 <span>Graphics <span class="seg"><button data-quality="high">High</button><button data-quality="low">Low</button></span></span>
             </div>
-            <button id="startButton" disabled>Start walking</button>
-            <p class="controls"><kbd>WASD</kbd> walk &nbsp; <kbd>Shift</kbd> run &nbsp; <kbd>Space</kbd> jump &nbsp; <kbd>E</kbd> / click &nbsp;interact &nbsp; <kbd>Esc</kbd> pause</p>
+            <button id="startButton" disabled>Start</button>
+            <p class="privacy">Nothing you do is saved or sent anywhere.</p>
         </div>
     </div>
 
     <div id="hud" class="hidden">
         <div class="place"><span id="location">High Street</span><small id="clock"></small></div>
-        <div class="tasks"><div class="h">Errands</div><span id="task-coffee">Grab a coffee</span><br><span id="task-tea">Something for tea</span><br><span id="task-bus">Catch the 44 home</span></div>
+        <div class="tasks"><div class="h">Errands</div><span id="task-coffee">Get a coffee</span><br><span id="task-tea">Get a meal deal</span><br><span id="task-bus">Get the 44 bus home</span></div>
     </div>
     <div id="dot"></div>
     <div id="prompt"></div>
