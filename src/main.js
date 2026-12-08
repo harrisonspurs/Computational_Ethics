@@ -71,12 +71,10 @@ scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.35;
 
 // load the world
-const loadText = $('loadText'), loadBar = $('loadBar');
+const loadBar = $('loadBar');
 const world = await buildWorld(scene, (text, frac) => {
-    if (text) loadText.textContent = text;
     if (frac != null) loadBar.style.width = Math.round(frac * 100) + '%';
 });
-loadText.textContent = 'Opening up the shops…';
 const people = await addPeople(scene, world);
 const cctvs = [
     new CCTV(scene, { name: 'Café entrance camera', pos: [-5.45, 4.6, 5.2], home: [0, 1.5, 2], sweep: 0.8, range: 20, phase: 0, model: world.cameraModel, mount: { x: -6.0 } }),
@@ -346,7 +344,6 @@ controls.addEventListener('unlock', () => {
     state = 'play';
     $('instructions').classList.remove('hidden');
     $('startButton').textContent = 'Resume';
-    $('instructions').classList.add('paused');
     Object.keys(keys).forEach((k) => (keys[k] = false));
     vel.set(0, 0);
 });
