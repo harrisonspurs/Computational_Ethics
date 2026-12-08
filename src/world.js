@@ -4,10 +4,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { addCollider } from './collision.js';
 
 // builds the street
-const Q = '/models/Exports/glTF (Godot)/';
-const PH = '/models/ph/';  // poly haven models
-const K = '/models/Models/GLTF format/';
-const F = '/models/Models/GLB format/';
+const Q = 'models/Exports/glTF (Godot)/';
+const PH = 'models/ph/';  // poly haven models
+const K = 'models/Models/GLTF format/';
+const F = 'models/Models/GLB format/';
 
 // layout
 const STORE_PALETTE = { wood: 0xe3e0d8, woodDark: 0x9a9fa3, metal: 0x3a3f42, metalMedium: 0x6a7075, metalDark: 0x2a2e31, metalLight: 0xeeeeec };
@@ -425,7 +425,7 @@ export async function buildWorld(scene, onProgress = () => {}) {
     // supermarket interior
     const SM = { s: 1.1, x: 10.3, z: 2 };  // model rotated so its front faces the street
     const toWorld = (mx, mz) => [SM.x - SM.s * mz, SM.z + SM.s * mx];
-    const market = await place('/models/shop/supermarket.glb', { x: SM.x, y: FLOOR, z: SM.z, ry: -R, s: SM.s, anchor: false });
+    const market = await place('models/shop/supermarket.glb', { x: SM.x, y: FLOOR, z: SM.z, ry: -R, s: SM.s, anchor: false });
     market.traverse((m) => { if (m.isMesh) { m.material.side = THREE.FrontSide; m.receiveShadow = true; } });
     const vinyl = canvasTexture(256, 256, (ctx, w, h) => {
         for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { ctx.fillStyle = (x + y) % 2 ? '#d9d5cc' : '#c9c4ba'; ctx.fillRect(x * 128, y * 128, 128, 128); }
@@ -469,7 +469,7 @@ export async function buildWorld(scene, onProgress = () => {}) {
 
     // cash machine
     const ax = -FX + 0.34, az = -21, AS = 0.34;
-    await place('/models/atm/atm.glb', { x: ax, y: FLOOR, z: az, s: AS, anchor: false });
+    await place('models/atm/atm.glb', { x: ax, y: FLOOR, z: az, s: AS, anchor: false });
     addCollider(-FX, ax + 0.42, az - 0.36, az + 0.36, false);
     world.atm = new THREE.Vector3(ax + 1.1, 0, az);
     // the £20 note

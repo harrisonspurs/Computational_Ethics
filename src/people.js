@@ -6,7 +6,7 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 const loader = new GLTFLoader();
 const cache = {};
 function load(name) {
-    if (!cache[name]) cache[name] = loader.loadAsync(`/models/people/${name}.glb`);
+    if (!cache[name]) cache[name] = loader.loadAsync(`models/people/${name}.glb`);
     return cache[name];
 }
 
