@@ -1,8 +1,9 @@
-// data events (kept in memory only)
+// stores everything the high street "records" about the player
+// this only lives in memory, nothing is saved or sent anywhere
 
 const events = [];
-const listeners = [];
 
+// running totals, updated every frame
 export const measures = {
     shop_seconds: 0,
     store_seconds: 0,
@@ -11,22 +12,31 @@ export const measures = {
     cctv_by_camera: {}
 };
 
-export const route = [];  // walking route
+// points along the player's walk, used for the map at the end
+export const route = [];
 export const startTime = performance.now();
 
+// record that something happened
 export function log(type, data = {}) {
     const event = {
-        type,
+        type: type,
         t: (performance.now() - startTime) / 1000,
         clock: new Date(),
         ...data
     };
     events.push(event);
-    listeners.forEach((fn) => fn(event));
     return event;
 }
 
-export const getEvents = () => events;
-export const find = (type) => events.find((e) => e.type === type);
-export const has = (type) => events.some((e) => e.type === type);
-export const onEvent = (fn) => listeners.push(fn);
+export function getEvents() {
+    return events;
+}
+
+// first event of a type, or undefined
+export function find(type) {
+    return events.find((event) => event.type === type);
+}
+
+export function has(type) {
+    return events.some((event) => event.type === type);
+}

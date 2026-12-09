@@ -1,35 +1,59 @@
-// simple collision helpers
+// collision boxes for walls, counters and props
+// every box is flat on the ground (x and z only)
 
 export const colliders = [];
 
+// opaque boxes also block what the cameras can see
 export function addCollider(minX, maxX, minZ, maxZ, opaque = true) {
     colliders.push({ minX, maxX, minZ, maxZ, opaque });
 }
 
-export function collides(x, z, r = 0.35) {
-    for (const c of colliders) {
-        if (x > c.minX - r && x < c.maxX + r && z > c.minZ - r && z < c.maxZ + r) return true;
+// true if a player at (x, z) would be inside a box
+export function collides(x, z, radius = 0.35) {
+    for (const box of colliders) {
+        const insideX = x > box.minX - radius && x < box.maxX + radius;
+        const insideZ = z > box.minZ - radius && z < box.maxZ + radius;
+        if (insideX && insideZ) {
+            return true;
+        }
     }
     return false;
 }
 
-// line of sight check
+// true if a wall is between point a and point b
+// uses the Liang-Barsky line clipping method
 export function blocked(ax, az, bx, bz) {
-    for (const c of colliders) {
-        if (!c.opaque) continue;
-        let t0 = 0, t1 = 1;
-        const dx = bx - ax, dz = bz - az;
-        const check = (p, q) => {
+    const dx = bx - ax;
+    const dz = bz - az;
+
+    for (const box of colliders) {
+        if (!box.opaque) continue;
+
+        let tStart = 0;
+        let tEnd = 1;
+
+        // shrinks the part of the line that is inside the box
+        // returns false if none of the line is left
+        function clip(p, q) {
             if (p === 0) return q >= 0;
             const t = q / p;
-            if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; }
-            else { if (t < t0) return false; if (t < t1) t1 = t; }
+            if (p < 0) {
+                if (t > tEnd) return false;
+                if (t > tStart) tStart = t;
+            } else {
+                if (t < tStart) return false;
+                if (t < tEnd) tEnd = t;
+            }
             return true;
-        };
-        if (
-            check(-dx, ax - c.minX) && check(dx, c.maxX - ax) &&
-            check(-dz, az - c.minZ) && check(dz, c.maxZ - az)
-        ) {
+        }
+
+        const hitsBox =
+            clip(-dx, ax - box.minX) &&
+            clip(dx, box.maxX - ax) &&
+            clip(-dz, az - box.minZ) &&
+            clip(dz, box.maxZ - az);
+
+        if (hitsBox) {
             return true;
         }
     }
