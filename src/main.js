@@ -480,7 +480,7 @@ function updatePeople(dt) {
     if (inCafe !== wasInCafe) { b.play('greet', { then: 'idle' }); wasInCafe = inCafe; }
     if (state === 'drink' || state === 'pay') b.play('talk');
     else if (b.current === 'talk') b.play('idle');
-    if (inCafe) turnTo(bar, Math.atan2(p.x - bar.position.x, p.z - bar.position.z), dt);
+    if (inCafe) turnTo(bar, Math.atan2(p.x - bar.position.x, p.z - bar.position.z), dt, 5);
     b.update(dt);
     // cashier
     const c = people.cashier, cash = world.cashier;

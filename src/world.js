@@ -390,6 +390,7 @@ export async function buildWorld(scene, onProgress = () => {}) {
     // barista
     world.barista = new THREE.Group();
     world.barista.position.set(-13.4, FLOOR, 0.6);
+    world.barista.rotation.y = Math.PI / 2;  // face the door
     scene.add(world.barista);
 
     // convenience store
