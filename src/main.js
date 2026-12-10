@@ -7,7 +7,7 @@ import { PointerLockControls } from 'three/addons/controls/PointerLockControls.j
 import './style.css';
 import { buildWorld } from './world.js';
 import { CCTV } from './cctv.js';
-import { collides } from './collision.js';
+import { collides, colliders } from './collision.js';
 import { log, find, has, measures, route } from './dataEvents.js';
 import { showDashboard } from './dashboard.js';
 import { startAudio, updateAudio, footstep, uiClick, till } from './audio.js';
@@ -493,6 +493,7 @@ window.addEventListener('keydown', (e) => {
             e.preventDefault();
         }
         if (isE(e)) interact();
+        if (DEBUG && code === 'KeyV') setDevView(!devView);
         return;
     }
 
@@ -856,6 +857,65 @@ function updatePeople(dt) {
     }
 }
 
+// ---------- developer view (debug mode only) ----------
+
+// press V to see every triangle, the collision boxes and how much is being drawn
+let devView = false;
+const devBoxes = new THREE.Group();
+devBoxes.visible = false;
+scene.add(devBoxes);
+
+// red boxes block the cameras' view, yellow ones only stop you walking through
+for (const box of colliders) {
+    const width = box.maxX - box.minX;
+    const depth = box.maxZ - box.minZ;
+    const outline = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(width, 2, depth)),
+        new THREE.LineBasicMaterial({ color: box.opaque ? 0xff3030 : 0xffc400 })
+    );
+    outline.position.set(box.minX + width / 2, 1, box.minZ + depth / 2);
+    devBoxes.add(outline);
+}
+
+const devStats = document.createElement('div');
+devStats.id = 'devStats';
+document.body.append(devStats);
+
+function setDevView(on) {
+    devView = on;
+    if (on) sceneTriangles = countTriangles();
+    scene.traverse((obj) => {
+        if (!obj.isMesh || obj === sky) return;
+        const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const m of materials) {
+            m.wireframe = on;
+        }
+    });
+    devBoxes.visible = on;
+    devStats.style.display = on ? 'block' : 'none';
+}
+
+// add up the triangles in everything that is drawn
+// (the renderer counts lines instead of triangles in wireframe mode)
+function countTriangles() {
+    let total = 0;
+    scene.traverse((obj) => {
+        if (!obj.isMesh || !obj.visible) return;
+        const geometry = obj.geometry;
+        const points = geometry.index ? geometry.index.count : geometry.attributes.position.count;
+        total += points / 3;
+    });
+    return Math.round(total);
+}
+let sceneTriangles = 0;
+
+// numbers from the last frame the graphics card drew
+function updateDevStats() {
+    if (!devView) return;
+    const calls = renderer.info.render.calls;
+    devStats.textContent = `${sceneTriangles.toLocaleString()} triangles in the scene · ${calls} draw calls this frame`;
+}
+
 // ---------- game loop ----------
 
 const timer = new THREE.Timer();
@@ -875,6 +935,7 @@ function frame() {
     updatePeople(dt);
     adaptResolution(dt);
     renderer.render(scene, camera);
+    updateDevStats();
 }
 renderer.setAnimationLoop(frame);
 
@@ -887,7 +948,7 @@ addEventListener('resize', () => {
 // debug mode: skip the start screen and expose things to the console
 if (DEBUG) {
     window.__game = {
-        camera, renderer, controls, scene, world, cctvs, THREE, interactables, endWalk, keys, people,
+        camera, renderer, controls, scene, world, cctvs, THREE, interactables, endWalk, keys, people, setDevView,
         setState: (s) => (state = s),
         get state() {
             return state;
