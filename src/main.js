@@ -23,12 +23,9 @@ function $(id) {
 
 // ---------- graphics quality ----------
 
-let quality = 'high';
-try {
-    quality = localStorage.getItem('quality') || 'high';
-} catch (e) {
-    // storage can be blocked in private browsing
-}
+// settings are passed in the page address when it reloads, nothing is stored in the browser
+const params = new URLSearchParams(location.search);
+const quality = params.get('quality') === 'low' ? 'low' : 'high';
 const HIGH = quality === 'high';
 
 // ---------- renderer, scene and lights ----------
@@ -148,7 +145,9 @@ const ADS = {
 
 // pick an advert based on what you have done so far
 function chooseAd() {
-    const coffee = find('coffee_bought');
+    // a cash payment isn't linked to you, so the advertiser can't use it
+    const bought = find('coffee_bought');
+    const coffee = bought && bought.method !== 'cash' ? bought : null;
     // check price first, the oat latte is the only drink over £4
     if (coffee && coffee.paid >= 4) return ['premium', ADS.premium];
     if (coffee && coffee.drink.id === 'oat') return ['oat', ADS.oat];
@@ -538,22 +537,12 @@ document.addEventListener('mousedown', (e) => {
 
 const controls = new PointerLockControls(camera, document.body);
 
-// mouse sensitivity slider (saved between visits)
+// mouse sensitivity slider (kept only if the page reloads for the graphics setting)
 const sens = $('sens');
-try {
-    const saved = localStorage.getItem('sens');
-    if (saved) sens.value = saved;
-} catch (e) {
-    // ignore
-}
+if (params.get('sens')) sens.value = params.get('sens');
 controls.pointerSpeed = parseFloat(sens.value);
 sens.addEventListener('input', () => {
     controls.pointerSpeed = parseFloat(sens.value);
-    try {
-        localStorage.setItem('sens', sens.value);
-    } catch (e) {
-        // ignore
-    }
 });
 
 // high / low graphics buttons reload the page
@@ -561,12 +550,8 @@ document.querySelectorAll('[data-quality]').forEach((button) => {
     button.classList.toggle('on', button.dataset.quality === quality);
     button.addEventListener('click', () => {
         if (button.dataset.quality === quality) return;
-        try {
-            localStorage.setItem('quality', button.dataset.quality);
-        } catch (e) {
-            // ignore
-        }
-        location.reload();
+        const next = new URLSearchParams({ quality: button.dataset.quality, sens: sens.value });
+        location.search = next.toString();
     });
 });
 
