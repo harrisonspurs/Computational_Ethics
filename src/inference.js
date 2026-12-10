@@ -67,7 +67,7 @@ export const SOURCES = {
     },
     which_loyalty: {
         id: 7,
-        text: 'Which? (2024). Supermarket loyalty card prices "not as good as they seem": loyalty pricing investigation.',
+        text: 'Which? (2023). Supermarket loyalty card prices "not as good as they seem": loyalty pricing investigation.',
         url: 'https://www.which.co.uk/policy-and-insight/article/supermarket-loyalty-card-prices-not-as-good-as-they-seem-which-finds-aqtIZ9E1APzE'
     },
     mlr: {
@@ -518,7 +518,8 @@ function costOfChoices(coffee, store, wifi, wifiDeclined, scanned, footfall) {
     }
 
     if (store) {
-        const difference = money(store.fullPrice - store.paid);
+        // gap between the normal price and the member price
+        const difference = money(store.fullPrice - store.memberPrice);
         if (store.method === 'loyalty') {
             cost.push({ choice: 'Used your Rewards card', price: `−${difference}`, note: 'The Member Price is the going rate for a basket history. Which? found loyalty prices are not always the saving they appear.' });
         } else {

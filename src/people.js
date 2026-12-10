@@ -22,7 +22,7 @@ export class Person {
         this.root = cloneSkinned(gltf.scene);
         this.root.traverse((child) => {
             if (child.isMesh) {
-                child.frustumCulled = false;
+                child.frustumCulled = false;  // main.js hides whole characters that are off screen instead
                 child.castShadow = false;
                 child.userData.dynamic = true;  // stops it being merged with the street
             }

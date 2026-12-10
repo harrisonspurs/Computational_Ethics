@@ -451,6 +451,7 @@ function handleStoreKeys(code) {
         method: method,
         paid: paid,
         fullPrice: MEAL.full,
+        memberPrice: MEAL.member,
         hour: now.getHours(),
         timeLabel: now.toTimeString().slice(0, 5)
     });
@@ -796,7 +797,10 @@ function updateTracking(dt) {
 
 // ---------- performance ----------
 
-// lower the resolution if the frame rate drops below 40
+// lower the resolution if the frame rate drops below 40, and raise it again when it recovers
+// on High it never goes below full resolution, so a short dip doesn't leave the game blurry
+const MIN_RATIO = HIGH ? 1 : 0.75;
+const MAX_RATIO = pixelRatio;
 let perfTime = 0;
 let perfFrames = 0;
 function adaptResolution(dt) {
@@ -807,8 +811,11 @@ function adaptResolution(dt) {
     const fps = perfFrames / perfTime;
     perfTime = 0;
     perfFrames = 0;
-    if (fps < 40 && pixelRatio > 0.75) {
-        pixelRatio = Math.max(0.75, pixelRatio - 0.25);
+    if (fps < 40 && pixelRatio > MIN_RATIO) {
+        pixelRatio = Math.max(MIN_RATIO, pixelRatio - 0.25);
+        renderer.setPixelRatio(pixelRatio);
+    } else if (fps > 57 && pixelRatio < MAX_RATIO) {
+        pixelRatio = Math.min(MAX_RATIO, pixelRatio + 0.25);
         renderer.setPixelRatio(pixelRatio);
     }
 }
@@ -824,8 +831,20 @@ function turnTo(obj, targetAngle, dt, rate = 2.5) {
     obj.rotation.y += diff * Math.min(1, dt * rate);
 }
 
+// a character is only drawn if a sphere around them is in the camera's view
+const viewFrustum = new THREE.Frustum();
+const viewMatrix = new THREE.Matrix4();
+const personSphere = new THREE.Sphere(new THREE.Vector3(), 1.4);
+function onScreen(group) {
+    group.getWorldPosition(personSphere.center);
+    personSphere.center.y += 0.9;  // middle of the body
+    return viewFrustum.intersectsSphere(personSphere);
+}
+
 function updatePeople(dt) {
     const p = camera.position;
+    viewMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    viewFrustum.setFromProjectionMatrix(viewMatrix);
 
     // barista waves when you come in or leave, talks while you order
     const barista = people.barista;
@@ -860,7 +879,10 @@ function updatePeople(dt) {
 
     for (const walker of people.walkers) {
         walker.update(dt, p, -44, 24);
+        walker.group.visible = onScreen(walker.group);
     }
+    barista.root.visible = onScreen(baristaSpot);
+    cashier.root.visible = onScreen(cashierSpot);
 }
 
 // ---------- developer view (debug mode only) ----------

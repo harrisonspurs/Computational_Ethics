@@ -98,6 +98,24 @@ export async function buildWorld(scene, onProgress = () => {}) {
                         const materials = Array.isArray(child.material) ? child.material : [child.material];
                         materials.forEach((m, i) => {
                             m.vertexColors = false;
+                            // sharper textures when seen at an angle (three.js caps this to what the graphics card allows)
+                            for (const key of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap']) {
+                                if (m[key]) m[key].anisotropy = 8;
+                            }
+                            // leaves are cut out instead of blended, which is faster and gives crisper edges
+                            if (m.transparent && m.map && m.name.includes('leaves')) {
+                                m.transparent = false;
+                                m.alphaTest = 0.5;
+                                m.depthWrite = true;
+                            }
+                            // "transmission" glass makes three.js draw the whole scene twice,
+                            // so the bottles and lamp glass use plain see-through glass instead
+                            if (m.transmission > 0) {
+                                m.transmission = 0;
+                                m.transparent = true;
+                                m.opacity = 0.45;
+                                m.depthWrite = false;
+                            }
                             // recolour the Kenney furniture
                             if (url.startsWith(FURNITURE_KIT) && CAFE_COLOURS[m.name] !== undefined) {
                                 m.color.setHex(CAFE_COLOURS[m.name]);
