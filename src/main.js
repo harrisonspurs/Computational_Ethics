@@ -524,6 +524,12 @@ window.addEventListener('keyup', (e) => {
 
 // left click also interacts
 document.addEventListener('mousedown', (e) => {
+    // debug mode has no start button, so the first click locks the mouse
+    if (DEBUG && !controls.isLocked && state === 'play') {
+        startAudio();
+        controls.lock();
+        return;
+    }
     if (e.button === 0 && (controls.isLocked || DEBUG)) interact();
 });
 
